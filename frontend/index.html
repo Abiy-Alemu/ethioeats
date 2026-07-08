@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EthioEats Express — Fast Food Ordering | Addis Ababa</title>
+  <meta name="description" content="Order premium fast food online in Addis Ababa. Pay with Telebirr or CBE Birr. Fast delivery to your door."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Outfit', 'sans-serif'] },
+          colors: {
+            brand:  { DEFAULT:'#ff6b2b', dark:'#e85a1a', light:'#ff8c5a' },
+            dark:   { DEFAULT:'#0d0d0d', card:'#141414', card2:'#1a1a1a', border:'#2a2a2a' },
+          },
+          animation: {
+            'fade-in':   'fadeIn 0.4s ease both',
+            'slide-up':  'slideUp 0.4s ease both',
+            'pulse-dot': 'pulseDot 1.5s infinite',
+          },
+          keyframes: {
+            fadeIn:   { from:{ opacity:'0' },            to:{ opacity:'1' } },
+            slideUp:  { from:{ opacity:'0',transform:'translateY(20px)' }, to:{ opacity:'1',transform:'translateY(0)' } },
+            pulseDot: { '0%,100%':{ transform:'scale(1)' }, '50%':{ transform:'scale(1.4)' } },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: #0d0d0d; color: #f0f0f0; font-family: 'Outfit', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #141414; }
+    ::-webkit-scrollbar-thumb { background: #ff6b2b; border-radius: 3px; }
+    .gradient-text { background: linear-gradient(135deg,#ff6b2b,#ff8c5a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .btn-brand { background: linear-gradient(135deg,#ff6b2b,#ff8c5a); color:#fff; font-weight:700; border:none; cursor:pointer; transition:all 0.2s; border-radius:10px; }
+    .btn-brand:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(255,107,43,0.4); }
+    .card { background:#141414; border:1px solid #2a2a2a; border-radius:16px; }
+    .card:hover { border-color:rgba(255,107,43,0.3); }
+    .input { background:#1a1a1a; border:1.5px solid #2a2a2a; color:#f0f0f0; border-radius:10px; padding:0.75rem 1rem; font-family:'Outfit',sans-serif; font-size:0.9rem; outline:none; width:100%; transition:border-color 0.2s; }
+    .input:focus { border-color:#ff6b2b; }
+    .status-pill { padding:0.2rem 0.75rem; border-radius:50px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+    .s-confirmed { background:rgba(59,130,246,0.15); color:#3b82f6; }
+    .s-preparing  { background:rgba(245,158,11,0.15); color:#f59e0b; }
+    .s-ready      { background:rgba(16,185,129,0.15); color:#10b981; }
+    .s-delivered  { background:rgba(99,102,241,0.15); color:#6366f1; }
+    .s-cancelled  { background:rgba(239,68,68,0.15);  color:#ef4444; }
+    .s-pending    { background:rgba(255,107,43,0.15); color:#ff6b2b; }
+    @keyframes scaleIn { from{transform:scale(0.92);opacity:0} to{transform:scale(1);opacity:1} }
+    .modal-anim { animation: scaleIn 0.25s ease; }
+    .nav-link { color:#aaa; font-weight:500; transition:color 0.2s; }
+    .nav-link:hover { color:#ff6b2b; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ──────────────────────────────────────────── -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-dark-DEFAULT/90 backdrop-blur-lg border-b border-dark-border">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-2 text-xl font-black">
+      <span class="text-2xl">🔥</span>
+      <span class="gradient-text">EthioEats</span>
+      <span class="text-white/60 font-light text-sm ml-1">EXPRESS</span>
+    </a>
+    <div class="hidden md:flex items-center gap-6 text-sm">
+      <a href="#menu"    class="nav-link">Menu</a>
+      <a href="#offers"  class="nav-link">Offers</a>
+      <a href="#map"     class="nav-link">Find Us</a>
+      <a href="#track"   class="nav-link">Track Order</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <button id="auth-btn" onclick="openAuth('login')"
+        class="nav-link text-sm hidden md:block">Sign In</button>
+      <button id="cart-trigger"
+        class="btn-brand px-4 py-2 text-sm flex items-center gap-2">
+        🛒 <span id="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────── -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+  <div class="absolute inset-0 bg-gradient-to-br from-brand/10 via-transparent to-dark-DEFAULT"></div>
+  <div class="relative max-w-4xl mx-auto px-4 text-center">
+    <div class="inline-flex items-center gap-2 bg-brand/10 border border-brand/20 rounded-full px-4 py-1.5 text-sm text-brand mb-6 animate-fade-in">
+      <span class="w-2 h-2 bg-brand rounded-full animate-pulse-dot"></span>
+      Now Open • Bole, Addis Ababa
+    </div>
+    <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight animate-slide-up">
+      Hot Food,<br/><span class="gradient-text">Delivered Fast</span>
+    </h1>
+    <p class="text-gray-400 text-lg md:text-xl mb-10 max-w-xl mx-auto animate-fade-in">
+      Order premium burgers, pizza &amp; more. Pay with <strong class="text-white">Telebirr</strong> or
+      <strong class="text-white">CBE Birr</strong>. Delivered to your door.
+    </p>
+    <div class="flex items-center justify-center gap-4 flex-wrap animate-fade-in">
+      <a href="#menu" class="btn-brand px-8 py-3.5 text-base">Order Now 🍔</a>
+      <a href="#track" class="px-8 py-3.5 text-base border border-dark-border rounded-xl text-gray-300 hover:border-brand/50 hover:text-white transition-all">
+        Track Order 📋
+      </a>
+    </div>
+    <!-- Stats -->
+    <div class="flex items-center justify-center gap-8 mt-14 flex-wrap">
+      <div class="text-center"><div class="text-2xl font-black text-brand">18+</div><div class="text-gray-500 text-xs mt-1">Menu Items</div></div>
+      <div class="w-px h-8 bg-dark-border hidden md:block"></div>
+      <div class="text-center"><div class="text-2xl font-black text-brand">15min</div><div class="text-gray-500 text-xs mt-1">Avg Delivery</div></div>
+      <div class="w-px h-8 bg-dark-border hidden md:block"></div>
+      <div class="text-center"><div class="text-2xl font-black text-brand">2</div><div class="text-gray-500 text-xs mt-1">Payment Methods</div></div>
+      <div class="w-px h-8 bg-dark-border hidden md:block"></div>
+      <div class="text-center"><div class="text-2xl font-black text-brand">⭐ 4.9</div><div class="text-gray-500 text-xs mt-1">Customer Rating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MENU ────────────────────────────────────────────── -->
+<section id="menu" class="py-20 max-w-7xl mx-auto px-4">
+  <div class="text-center mb-12">
+    <div class="text-brand text-xs font-bold uppercase tracking-widest mb-2">OUR MENU</div>
+    <h2 class="text-4xl font-black mb-4">Order <span class="gradient-text">Fresh Food</span></h2>
+    <p class="text-gray-500">All items freshly prepared. Select your favourites below.</p>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none" id="cat-tabs">
+    <button class="cat-tab btn-brand px-5 py-2 text-sm whitespace-nowrap" data-cat="all">🍽️ All</button>
+    <button class="cat-tab px-5 py-2 text-sm whitespace-nowrap border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 hover:text-white transition-all" data-cat="burgers">🍔 Burgers</button>
+    <button class="cat-tab px-5 py-2 text-sm whitespace-nowrap border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 hover:text-white transition-all" data-cat="chicken">🍗 Chicken</button>
+    <button class="cat-tab px-5 py-2 text-sm whitespace-nowrap border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 hover:text-white transition-all" data-cat="pizza">🍕 Pizza</button>
+    <button class="cat-tab px-5 py-2 text-sm whitespace-nowrap border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 hover:text-white transition-all" data-cat="sides">🍟 Sides</button>
+    <button class="cat-tab px-5 py-2 text-sm whitespace-nowrap border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 hover:text-white transition-all" data-cat="drinks">🥤 Drinks</button>
+    <button class="cat-tab px-5 py-2 text-sm whitespace-nowrap border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 hover:text-white transition-all" data-cat="desserts">🍰 Desserts</button>
+  </div>
+
+  <!-- Search -->
+  <div class="relative mb-8">
+    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">🔍</span>
+    <input id="menu-search" type="text" placeholder="Search menu..."
+      class="input pl-10"/>
+  </div>
+
+  <!-- Grid -->
+  <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+</section>
+
+<!-- ── SPECIAL OFFERS ─────────────────────────────────── -->
+<section id="offers" class="py-20 bg-dark-card">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="text-center mb-12">
+      <div class="text-brand text-xs font-bold uppercase tracking-widest mb-2">LIMITED TIME</div>
+      <h2 class="text-4xl font-black">Special <span class="gradient-text">Offers</span></h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="card p-6 border-brand/20">
+        <div class="text-4xl mb-4">🎉</div>
+        <div class="text-brand font-bold text-sm mb-1">FREE DELIVERY</div>
+        <h3 class="text-xl font-black mb-2">Orders Over 500 ETB</h3>
+        <p class="text-gray-500 text-sm">No delivery charge when you spend 500 ETB or more.</p>
+      </div>
+      <div class="card p-6 border-brand/20">
+        <div class="text-4xl mb-4">⭐</div>
+        <div class="text-brand font-bold text-sm mb-1">LOYALTY POINTS</div>
+        <h3 class="text-xl font-black mb-2">Earn While You Eat</h3>
+        <p class="text-gray-500 text-sm">Get 1 point per 10 ETB. Redeem for free food.</p>
+      </div>
+      <div class="card p-6 border-brand/20">
+        <div class="text-4xl mb-4">🍔</div>
+        <div class="text-brand font-bold text-sm mb-1">COMBO DEAL</div>
+        <h3 class="text-xl font-black mb-2">Burger + Fries + Drink</h3>
+        <p class="text-gray-500 text-sm">Any burger with fries and a cold drink — save 50 ETB.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAP ────────────────────────────────────────────── -->
+<section id="map" class="py-20 max-w-7xl mx-auto px-4">
+  <div class="text-center mb-12">
+    <div class="text-brand text-xs font-bold uppercase tracking-widest mb-2">FIND US</div>
+    <h2 class="text-4xl font-black mb-2">Our <span class="gradient-text">Location</span></h2>
+    <p class="text-gray-500">Bole Road, Near Bole Medhanialem, Addis Ababa</p>
+  </div>
+  <div class="card overflow-hidden" style="height:400px;">
+    <iframe
+      src="https://www.openstreetmap.org/export/embed.html?bbox=38.7600,9.0050,38.7800,9.0200&layer=mapnik&marker=9.0124,38.7737"
+      width="100%" height="400" style="border:0;" loading="lazy"
+      title="EthioEats Express Location">
+    </iframe>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+    <div class="card p-5 text-center">
+      <div class="text-2xl mb-2">📍</div>
+      <div class="font-bold mb-1">Address</div>
+      <div class="text-gray-400 text-sm">Bole Road, Addis Ababa<br/>Near Bole Medhanialem Church</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-2xl mb-2">🕐</div>
+      <div class="font-bold mb-1">Hours</div>
+      <div class="text-gray-400 text-sm">Mon–Sat: 8am – 10pm<br/>Sunday: 10am – 9pm</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-2xl mb-2">📞</div>
+      <div class="font-bold mb-1">Contact</div>
+      <div class="text-gray-400 text-sm">Telebirr: 0929464830<br/>CBE: 1000270328702</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ORDER TRACKING ─────────────────────────────────── -->
+<section id="track" class="py-20 bg-dark-card">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="text-center mb-12">
+      <div class="text-brand text-xs font-bold uppercase tracking-widest mb-2">AFTER YOUR ORDER</div>
+      <h2 class="text-4xl font-black mb-4">Track Your <span class="gradient-text">Order</span></h2>
+    </div>
+    <!-- Mode tabs -->
+    <div class="flex gap-3 justify-center mb-8">
+      <button class="track-tab btn-brand px-6 py-2.5 text-sm" data-mode="id">🔖 Order ID</button>
+      <button class="track-tab px-6 py-2.5 text-sm border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 hover:text-white transition-all" data-mode="phone">📱 Phone Number</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Search card -->
+      <div class="card p-6">
+        <div id="track-id-panel">
+          <h3 class="font-bold text-lg mb-1">Track by Order ID</h3>
+          <p class="text-gray-500 text-sm mb-4">Enter the order reference you received after payment.</p>
+          <div class="flex gap-2">
+            <input id="track-ref" type="text" placeholder="e.g. EE-284710" class="input flex-1"/>
+            <button id="track-id-btn" class="btn-brand px-5 py-2 text-sm">Track</button>
+          </div>
+        </div>
+        <div id="track-phone-panel" class="hidden">
+          <h3 class="font-bold text-lg mb-1">Track by Phone</h3>
+          <p class="text-gray-500 text-sm mb-4">Enter the phone number used when ordering.</p>
+          <div class="flex gap-2">
+            <input id="track-phone" type="tel" placeholder="e.g. 0911223344" class="input flex-1"/>
+            <button id="track-phone-btn" class="btn-brand px-5 py-2 text-sm">Find</button>
+          </div>
+        </div>
+        <div id="track-result" class="mt-4"></div>
+      </div>
+      <!-- History card -->
+      <div class="card p-6">
+        <h3 class="font-bold text-lg mb-4">Recent Orders</h3>
+        <div id="order-history"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ─────────────────────────────────────────── -->
+<section id="contact" class="py-20 max-w-3xl mx-auto px-4">
+  <div class="text-center mb-12">
+    <div class="text-brand text-xs font-bold uppercase tracking-widest mb-2">GET IN TOUCH</div>
+    <h2 class="text-4xl font-black">Send Us a <span class="gradient-text">Message</span></h2>
+  </div>
+  <div class="card p-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Name</label><input id="c-name" type="text" placeholder="Your name" class="input"/></div>
+      <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Phone</label><input id="c-phone" type="tel" placeholder="09xxxxxxxx" class="input"/></div>
+    </div>
+    <div class="mb-4"><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Subject</label><input id="c-subject" type="text" placeholder="Subject" class="input"/></div>
+    <div class="mb-6"><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Message</label><textarea id="c-msg" rows="4" placeholder="Your message..." class="input resize-none"></textarea></div>
+    <button id="contact-btn" class="btn-brand w-full py-3 text-base">Send Message 📩</button>
+    <div id="contact-status" class="mt-3 text-center text-sm hidden"></div>
+  </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────────── -->
+<footer class="bg-dark-card border-t border-dark-border py-12">
+  <div class="max-w-7xl mx-auto px-4 text-center">
+    <div class="text-2xl font-black mb-2"><span class="gradient-text">EthioEats</span> Express</div>
+    <p class="text-gray-500 text-sm mb-6">Premium fast food · Bole, Addis Ababa · Pay with Telebirr &amp; CBE</p>
+    <div class="flex justify-center gap-4 flex-wrap text-sm text-gray-500">
+      <a href="#menu" class="hover:text-brand transition-colors">Menu</a>
+      <a href="#track" class="hover:text-brand transition-colors">Track Order</a>
+      <a href="/admin" class="hover:text-brand transition-colors">Admin</a>
+      <a href="/account" class="hover:text-brand transition-colors">My Account</a>
+    </div>
+    <p class="text-gray-600 text-xs mt-8">© 2024 EthioEats Express · Built with FastAPI + Tailwind CSS + MongoDB</p>
+  </div>
+</footer>
+
+<!-- ── CART SIDEBAR ────────────────────────────────────── -->
+<div id="cart-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden" onclick="closeCart()"></div>
+<div id="cart-sidebar" class="fixed right-0 top-0 h-full w-full max-w-md bg-dark-card border-l border-dark-border z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+  <div class="flex items-center justify-between p-5 border-b border-dark-border">
+    <h2 class="text-lg font-bold">Your Cart 🛒</h2>
+    <button onclick="closeCart()" class="text-gray-400 hover:text-white text-2xl">×</button>
+  </div>
+
+  <!-- Order type -->
+  <div class="flex gap-2 p-4 border-b border-dark-border">
+    <button class="order-type flex-1 btn-brand py-2 text-sm" data-type="delivery">🛵 Delivery</button>
+    <button class="order-type flex-1 py-2 text-sm border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 transition-all" data-type="takeaway">🏃 Takeaway</button>
+  </div>
+
+  <!-- Delivery fields -->
+  <div id="delivery-fields" class="p-4 border-b border-dark-border space-y-3">
+    <input id="cust-name" type="text" placeholder="Your Name" class="input"/>
+    <input id="cust-phone" type="tel" placeholder="Phone Number" class="input"/>
+    <input id="cust-addr" type="text" placeholder="Delivery Address" class="input"/>
+  </div>
+
+  <!-- Cart items -->
+  <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+  <!-- Totals -->
+  <div class="border-t border-dark-border p-4 space-y-2 text-sm">
+    <div class="flex justify-between text-gray-400"><span>Subtotal</span><span id="cart-sub">0.00 ETB</span></div>
+    <div class="flex justify-between text-gray-400"><span id="fee-label">Delivery Fee</span><span id="cart-fee">40.00 ETB</span></div>
+    <div class="flex justify-between font-black text-lg pt-2 border-t border-dark-border">
+      <span>Total</span><span id="cart-total" class="text-brand">0.00 ETB</span>
+    </div>
+  </div>
+
+  <!-- Payment -->
+  <div class="p-4 border-t border-dark-border">
+    <div class="flex gap-2 mb-3">
+      <button class="pay-method flex-1 btn-brand py-2 text-sm" data-provider="telebirr">📱 Telebirr</button>
+      <button class="pay-method flex-1 py-2 text-sm border border-dark-border rounded-xl text-gray-400 hover:border-brand/50 transition-all" data-provider="cbe">🏦 CBE Birr</button>
+    </div>
+    <button id="checkout-btn" class="btn-brand w-full py-3.5 text-base">Checkout 💳</button>
+  </div>
+</div>
+
+<!-- ── AUTH MODAL ──────────────────────────────────────── -->
+<div id="auth-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div class="card w-full max-w-md p-8 modal-anim">
+    <div class="flex border-b border-dark-border mb-6">
+      <button id="tab-login" onclick="switchAuth('login')" class="flex-1 pb-3 font-bold text-brand border-b-2 border-brand text-sm">Sign In</button>
+      <button id="tab-signup" onclick="switchAuth('signup')" class="flex-1 pb-3 font-bold text-gray-500 text-sm">Create Account</button>
+    </div>
+    <!-- Login -->
+    <div id="auth-login">
+      <div class="space-y-4">
+        <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Phone</label><input id="login-phone" type="tel" placeholder="09xxxxxxxx" class="input"/></div>
+        <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Password</label><input id="login-pass" type="password" placeholder="••••••••" class="input"/></div>
+        <div id="login-err" class="text-red-400 text-sm hidden"></div>
+        <button id="login-btn" class="btn-brand w-full py-3">Sign In</button>
+      </div>
+    </div>
+    <!-- Signup -->
+    <div id="auth-signup" class="hidden">
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">First Name</label><input id="reg-fname" type="text" placeholder="Abiy" class="input"/></div>
+        <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Last Name</label><input id="reg-lname" type="text" placeholder="Alemu" class="input"/></div>
+      </div>
+      <div class="space-y-3 mb-3">
+        <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Phone</label><input id="reg-phone" type="tel" placeholder="09xxxxxxxx" class="input"/></div>
+        <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Email (optional)</label><input id="reg-email" type="email" placeholder="email@example.com" class="input"/></div>
+        <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Password</label><input id="reg-pass" type="password" placeholder="min 6 characters" class="input"/></div>
+      </div>
+      <div id="reg-err" class="text-red-400 text-sm hidden mb-3"></div>
+      <button id="reg-btn" class="btn-brand w-full py-3">Create Account</button>
+    </div>
+    <button onclick="closeAuth()" class="w-full mt-3 py-2 text-gray-500 text-sm hover:text-white transition-colors">Cancel</button>
+  </div>
+</div>
+
+<!-- ── PAYMENT MODAL ───────────────────────────────────── -->
+<div id="pay-backdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div id="pay-modal" class="w-full max-w-sm"></div>
+</div>
+
+<!-- API base URL (change to Railway URL for production) -->
+<script>
+  window.API_BASE = window.location.origin; // http://localhost:8000
+</script>
+<script src="app.js"></script>
+</body>
+</html>
