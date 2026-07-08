@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>My Account — EthioEats Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body style="background:var(--bg);min-height:100vh;">
+
+<div class="dash-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="dash-sidebar">
+    <div class="dash-sidebar-top">
+      <div class="nav-brand">
+        <div class="nav-logo">🔥</div>
+        <div class="nav-title">
+          <span class="brand-name">EthioEats</span>
+          <span class="brand-sub">EXPRESS</span>
+        </div>
+      </div>
+      <div class="dash-role-badge" style="margin-top:0.5rem;">My Account</div>
+    </div>
+    <nav class="dash-nav">
+      <button class="dash-nav-item active" data-view="profile">
+        <span class="nav-icon">👤</span><span>Profile</span>
+      </button>
+      <button class="dash-nav-item" data-view="orders">
+        <span class="nav-icon">📋</span><span>My Orders</span>
+      </button>
+      <button class="dash-nav-item" data-view="loyalty">
+        <span class="nav-icon">⭐</span><span>Loyalty Points</span>
+      </button>
+      <button class="dash-nav-item" data-view="addresses">
+        <span class="nav-icon">📍</span><span>Addresses</span>
+      </button>
+    </nav>
+    <div style="padding:1rem 1.25rem;border-top:1px solid var(--border);">
+      <a href="index.html" class="dash-nav-item" style="display:flex;">
+        <span class="nav-icon">🌐</span><span>Back to Menu</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="dash-main">
+    <div class="dash-topbar">
+      <h2 id="topbar-title">My Profile</h2>
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div class="user-chip" id="dash-user-chip">
+          <div class="user-avatar" id="dash-avatar">?</div>
+          <span id="dash-user-name">Loading...</span>
+        </div>
+        <button class="btn-outline-sm" id="dash-logout-btn">Logout</button>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- ── GATE: not logged in ── -->
+      <div id="view-gate" style="display:none;">
+        <div style="text-align:center;padding:5rem 2rem;max-width:420px;margin:0 auto;">
+          <div style="font-size:4rem;margin-bottom:1rem;">🔒</div>
+          <h2 style="margin-bottom:0.75rem;">You're Not Logged In</h2>
+          <p style="color:var(--muted);margin-bottom:1.5rem;">Please go back to the website and log in or create an account to access your customer portal.</p>
+          <a href="index.html" class="btn-primary" style="display:inline-block;padding:0.75rem 2rem;">Go to EthioEats →</a>
+        </div>
+      </div>
+
+      <!-- ── PROFILE ── -->
+      <div id="view-profile">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+          <!-- Profile Card -->
+          <div class="table-wrap" style="padding:2rem;">
+            <div style="text-align:center;margin-bottom:2rem;">
+              <div style="width:80px;height:80px;background:var(--grad);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:#fff;margin:0 auto 1rem;" id="profile-big-avatar">U</div>
+              <h3 id="profile-full-name">—</h3>
+              <p style="color:var(--muted);font-size:0.85rem;" id="profile-phone-display">—</p>
+              <div style="margin-top:0.75rem;" id="profile-loyalty-pts"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
+              <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+                <span style="color:var(--muted);">Email</span><strong id="profile-email">—</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+                <span style="color:var(--muted);">Address</span><strong id="profile-address">—</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:0.5rem 0;">
+                <span style="color:var(--muted);">Member Since</span><strong id="profile-joined">—</strong>
+              </div>
+            </div>
+          </div>
+          <!-- Edit Form -->
+          <div class="table-wrap" style="padding:2rem;">
+            <h3 style="margin-bottom:1.25rem;font-size:1rem;">Edit Profile</h3>
+            <form id="edit-profile-form" style="display:flex;flex-direction:column;gap:0.85rem;">
+              <div class="form-row">
+                <div class="fgroup"><label>First Name</label><input class="finput" id="edit-fname" type="text"/></div>
+                <div class="fgroup"><label>Last Name</label><input class="finput" id="edit-lname" type="text"/></div>
+              </div>
+              <div class="fgroup"><label>Phone Number</label><input class="finput" id="edit-phone" type="tel" readonly style="opacity:0.6;cursor:not-allowed;"/></div>
+              <div class="fgroup"><label>Email (optional)</label><input class="finput" id="edit-email" type="email"/></div>
+              <div class="fgroup"><label>Default Delivery Address</label><input class="finput" id="edit-address" type="text"/></div>
+              <button type="submit" class="btn-primary" style="margin-top:0.5rem;">Save Changes</button>
+              <div id="edit-msg" style="display:none;font-size:0.82rem;color:var(--green);text-align:center;"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MY ORDERS ── -->
+      <div id="view-orders" style="display:none;">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <h3>My Order History</h3>
+            <input class="table-search" id="my-orders-search" placeholder="Search by ID or item..."/>
+          </div>
+          <table class="dash-table">
+            <thead>
+              <tr><th>Order ID</th><th>Items</th><th>Total</th><th>Payment</th><th>Type</th><th>Status</th><th>Date</th><th>Action</th></tr>
+            </thead>
+            <tbody id="my-orders-body">
+              <tr class="no-data-row"><td colspan="8">No orders yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── LOYALTY POINTS ── -->
+      <div id="view-loyalty" style="display:none;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+          <div class="stat-card stat-orange">
+            <div class="stat-card-label">Current Points</div>
+            <div class="stat-card-value" id="loy-points">0</div>
+            <div class="stat-card-sub">Earn 1 pt per 10 ETB spent</div>
+            <div class="stat-card-icon">⭐</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-card-label">Points Value</div>
+            <div class="stat-card-value" id="loy-value">0 ETB</div>
+            <div class="stat-card-sub">1 point = 1 ETB discount</div>
+            <div class="stat-card-icon">💰</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="padding:2rem;">
+          <h3 style="margin-bottom:1rem;">How Loyalty Points Work</h3>
+          <div style="display:flex;flex-direction:column;gap:1rem;font-size:0.88rem;color:var(--dim);">
+            <div style="display:flex;gap:1rem;align-items:flex-start;"><span style="font-size:1.5rem;">🛒</span><div><strong style="color:var(--text);">Earn points on every order</strong><br/>You earn 1 loyalty point for every 10 ETB you spend on any order.</div></div>
+            <div style="display:flex;gap:1rem;align-items:flex-start;"><span style="font-size:1.5rem;">⭐</span><div><strong style="color:var(--text);">Redeem for discounts</strong><br/>Each point is worth 1 ETB off your next order. Redeem at checkout.</div></div>
+            <div style="display:flex;gap:1rem;align-items:flex-start;"><span style="font-size:1.5rem;">🎁</span><div><strong style="color:var(--text);">Bonus rewards</strong><br/>Earn double points on weekends and special promotion days.</div></div>
+          </div>
+          <div style="margin-top:1.5rem;padding:1rem;background:rgba(255,107,43,0.06);border:1px solid rgba(255,107,43,0.15);border-radius:var(--r-sm);" id="loy-tier-info"></div>
+        </div>
+      </div>
+
+      <!-- ── ADDRESSES ── -->
+      <div id="view-addresses" style="display:none;">
+        <div class="table-wrap" style="padding:2rem;">
+          <h3 style="margin-bottom:1.25rem;">Saved Addresses</h3>
+          <div id="address-list" style="display:flex;flex-direction:column;gap:0.85rem;margin-bottom:1.5rem;"></div>
+          <div style="border-top:1px solid var(--border);padding-top:1.25rem;">
+            <h4 style="font-size:0.9rem;margin-bottom:0.85rem;">Add New Address</h4>
+            <form id="add-address-form" style="display:flex;gap:0.75rem;">
+              <input class="finput" id="new-address-inp" placeholder="Sub-City, Woreda, Street name..." style="flex:1;"/>
+              <button type="submit" class="btn-primary">Save</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dash-content -->
+  </div><!-- /dash-main -->
+
+</div><!-- /dash-layout -->
+
+<script src="customer.js"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Restaurant Admin — EthioEats Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body style="background:var(--bg);min-height:100vh;">
+
+<div class="dash-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="dash-sidebar">
+    <div class="dash-sidebar-top">
+      <div class="nav-brand">
+        <div class="nav-logo">🔥</div>
+        <div class="nav-title">
+          <span class="brand-name">EthioEats</span>
+          <span class="brand-sub">EXPRESS</span>
+        </div>
+      </div>
+      <div class="dash-role-badge" style="margin-top:0.5rem;">Restaurant Admin</div>
+    </div>
+    <nav class="dash-nav">
+      <button class="dash-nav-item active" data-view="overview">
+        <span class="nav-icon">📊</span><span>Overview</span>
+      </button>
+      <button class="dash-nav-item" data-view="new-orders" style="border-left:2.5px solid var(--orange);">
+        <span class="nav-icon">🔔</span><span>New Orders</span>
+      </button>
+      <button class="dash-nav-item" data-view="orders">
+        <span class="nav-icon">📋</span><span>All Orders</span>
+      </button>
+      <button class="dash-nav-item" data-view="customers">
+        <span class="nav-icon">👥</span><span>Customers</span>
+      </button>
+      <button class="dash-nav-item" data-view="menu-mgr">
+        <span class="nav-icon">🍔</span><span>Menu Manager</span>
+      </button>
+      <button class="dash-nav-item" data-view="revenue">
+        <span class="nav-icon">💰</span><span>Revenue</span>
+      </button>
+    </nav>
+    <div style="padding:1rem 1.25rem; border-top:1px solid var(--border);">
+      <a href="index.html" class="dash-nav-item" style="display:flex;">
+        <span class="nav-icon">🌐</span><span>Back to Website</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="dash-main">
+    <div class="dash-topbar">
+      <h2 id="topbar-title">Dashboard Overview</h2>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <span style="font-size:0.8rem;color:var(--muted);" id="current-time"></span>
+        <div class="user-chip">
+          <div class="user-avatar">A</div>
+          <span>Abiy Alemu</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- ── NEW ORDERS (Accept / Reject Queue) ── -->
+      <div id="view-new-orders" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+          <div>
+            <p style="color:var(--muted);font-size:0.85rem;">
+              New orders appear here every 10 seconds. Accept to start preparing, or reject if you cannot fulfil.
+            </p>
+          </div>
+          <button class="btn-primary" style="font-size:0.8rem;padding:0.45rem 1rem;" onclick="loadData()">
+            ↻ Refresh
+          </button>
+        </div>
+        <div id="new-orders-list">
+          <div style="text-align:center;padding:3rem;color:var(--muted);">Loading...</div>
+        </div>
+      </div>
+
+      <!-- ── OVERVIEW ── -->
+      <div id="view-overview">
+        <div class="stat-cards" id="stat-cards">
+          <div class="stat-card stat-orange">
+            <div class="stat-card-label">Total Orders</div>
+            <div class="stat-card-value" id="s-orders">0</div>
+            <div class="stat-card-sub">All time</div>
+            <div class="stat-card-icon">📋</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-card-label">Total Revenue</div>
+            <div class="stat-card-value" id="s-revenue">0</div>
+            <div class="stat-card-sub">ETB earned</div>
+            <div class="stat-card-icon">💰</div>
+          </div>
+          <div class="stat-card stat-blue">
+            <div class="stat-card-label">Customers</div>
+            <div class="stat-card-value" id="s-customers">0</div>
+            <div class="stat-card-sub">Registered users</div>
+            <div class="stat-card-icon">👥</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Pending Orders</div>
+            <div class="stat-card-value" id="s-pending" style="color:var(--yellow);">0</div>
+            <div class="stat-card-sub">Need attention</div>
+            <div class="stat-card-icon">⏳</div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <h3>Recent Orders</h3>
+            <button class="btn-primary" style="font-size:0.8rem;padding:0.45rem 1rem;" onclick="switchView('orders')">View All →</button>
+          </div>
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Type</th><th>Status</th><th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="recent-orders-body">
+              <tr class="no-data-row"><td colspan="8">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Payment Breakdown -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.5rem;">
+          <div class="table-wrap">
+            <div class="table-toolbar"><h3>Payment Methods</h3></div>
+            <div style="padding:1.5rem;" id="pay-breakdown">—</div>
+          </div>
+          <div class="table-wrap">
+            <div class="table-toolbar"><h3>Order Types</h3></div>
+            <div style="padding:1.5rem;" id="type-breakdown">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALL ORDERS ── -->
+      <div id="view-orders" style="display:none;">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <h3>All Orders</h3>
+            <div style="display:flex;gap:0.75rem;align-items:center;">
+              <select class="table-search" id="status-filter" style="width:140px;">
+                <option value="all">All Status</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="preparing">Preparing</option>
+                <option value="ready">Ready</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <input class="table-search" id="orders-search" placeholder="Search orders..."/>
+            </div>
+          </div>
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Order ID</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total</th><th>Payment</th><th>Type</th><th>Status</th><th>Date</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="all-orders-body">
+              <tr class="no-data-row"><td colspan="10">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── CUSTOMERS ── -->
+      <div id="view-customers" style="display:none;">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <h3>Registered Customers</h3>
+            <input class="table-search" id="customers-search" placeholder="Search customers..."/>
+          </div>
+          <table class="dash-table">
+            <thead>
+              <tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Loyalty Points</th><th>Joined</th></tr>
+            </thead>
+            <tbody id="customers-body">
+              <tr class="no-data-row"><td colspan="6">No customers registered yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── MENU MANAGER ── -->
+      <div id="view-menu-mgr" style="display:none;">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <h3>Menu Items</h3>
+            <span style="font-size:0.8rem;color:var(--muted);">18 active items</span>
+          </div>
+          <table class="dash-table">
+            <thead>
+              <tr><th>Icon</th><th>Name</th><th>Category</th><th>Price (ETB)</th><th>Speed</th><th>Popular</th></tr>
+            </thead>
+            <tbody id="menu-mgr-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── REVENUE ── -->
+      <div id="view-revenue" style="display:none;">
+        <div class="stat-cards">
+          <div class="stat-card stat-orange">
+            <div class="stat-card-label">Total Revenue</div>
+            <div class="stat-card-value" id="rev-total">0</div>
+            <div class="stat-card-sub">ETB all time</div>
+            <div class="stat-card-icon">💰</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-card-label">Telebirr Revenue</div>
+            <div class="stat-card-value" id="rev-tele">0</div>
+            <div class="stat-card-sub">ETB via Telebirr</div>
+            <div class="stat-card-icon">📱</div>
+          </div>
+          <div class="stat-card stat-blue">
+            <div class="stat-card-label">CBE Revenue</div>
+            <div class="stat-card-value" id="rev-cbe">0</div>
+            <div class="stat-card-sub">ETB via CBE Birr</div>
+            <div class="stat-card-icon">🏦</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Avg Order Value</div>
+            <div class="stat-card-value" id="rev-avg" style="color:var(--dim);">0</div>
+            <div class="stat-card-sub">ETB per order</div>
+            <div class="stat-card-icon">📈</div>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:1.5rem;">
+          <div class="table-toolbar"><h3>Revenue by Order</h3></div>
+          <table class="dash-table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Provider</th><th>Amount (ETB)</th><th>Merchant Account</th><th>Date</th></tr></thead>
+            <tbody id="revenue-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /dash-content -->
+  </div><!-- /dash-main -->
+
+</div><!-- /dash-layout -->
+
+<script src="client.js"></script>
+</body>
+</html>

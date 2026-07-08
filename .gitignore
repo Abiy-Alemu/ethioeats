@@ -1,0 +1,36 @@
+# EthioEats Express — .gitignore
+
+# Database files (contain real customer data — DO NOT commit)
+orders.json
+users.json
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Environment / secrets
+.env
+*.key
+secrets.py
+config_local.py
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# ngrok
+ngrok.exe
+ngrok
