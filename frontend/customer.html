@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Account — EthioEats Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Outfit', 'sans-serif'] },
+          colors: {
+            brand:  { DEFAULT:'#ff6b2b', dark:'#e85a1a', light:'#ff8c5a' },
+            dark:   { DEFAULT:'#0d0d0d', card:'#141414', card2:'#1a1a1a', border:'#2a2a2a' },
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0d0d0d; color: #f0f0f0; font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #141414; }
+    ::-webkit-scrollbar-thumb { background: #ff6b2b; border-radius: 3px; }
+    .btn-brand { background: linear-gradient(135deg,#ff6b2b,#ff8c5a); color:#fff; font-weight:700; transition:all 0.2s; border-radius:8px; cursor:pointer;}
+    .btn-brand:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(255,107,43,0.4); }
+    .card { background:#141414; border:1px solid #2a2a2a; border-radius:12px; }
+    .input { background:#1a1a1a; border:1px solid #2a2a2a; color:#f0f0f0; border-radius:8px; padding:0.5rem 0.75rem; font-size:0.85rem; outline:none; transition:border-color 0.2s; width: 100%;}
+    .input:focus { border-color:#ff6b2b; }
+    
+    .status-pill { padding:0.15rem 0.6rem; border-radius:50px; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+    .s-confirmed { background:rgba(59,130,246,0.15); color:#3b82f6; }
+    .s-preparing { background:rgba(245,158,11,0.15); color:#f59e0b; }
+    .s-ready     { background:rgba(16,185,129,0.15); color:#10b981; }
+    .s-delivered { background:rgba(99,102,241,0.15); color:#6366f1; }
+    .s-cancelled { background:rgba(239,68,68,0.15);  color:#ef4444; }
+    .s-pending   { background:rgba(255,107,43,0.15); color:#ff6b2b; }
+
+    .nav-btn.active { border-left: 3px solid #ff6b2b; background: rgba(255,107,43,0.05); color: #fff; }
+    .nav-btn { border-left: 3px solid transparent; color: #a1a1aa; transition: all 0.2s; cursor: pointer; }
+    .nav-btn:hover:not(.active) { color: #fff; background: #1a1a1a; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="w-64 bg-dark-card border-r border-dark-border flex flex-col flex-shrink-0 hidden md:flex">
+    <div class="p-5 border-b border-dark-border">
+      <div class="flex items-center gap-2 text-lg font-black mb-1">
+        <span class="text-xl">🔥</span>
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand to-brand-light">EthioEats</span>
+        <span class="text-white/60 font-light text-xs">EXPRESS</span>
+      </div>
+      <div class="text-xs text-brand font-bold uppercase tracking-wider">Customer Portal</div>
+    </div>
+    
+    <nav class="flex-1 overflow-y-auto py-4 flex flex-col gap-1">
+      <button class="nav-btn active flex items-center gap-3 px-5 py-3 text-sm font-semibold w-full text-left" data-view="profile">
+        <span class="text-lg">👤</span> Profile
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-5 py-3 text-sm font-semibold w-full text-left" data-view="orders">
+        <span class="text-lg">📋</span> My Orders
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-5 py-3 text-sm font-semibold w-full text-left" data-view="loyalty">
+        <span class="text-lg">⭐</span> Loyalty Points
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-dark-border">
+      <a href="/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
+        <span class="text-lg">🌐</span> Back to Website
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+    
+    <!-- Topbar -->
+    <header class="h-16 flex-shrink-0 bg-dark-DEFAULT border-b border-dark-border flex items-center justify-between px-4 md:px-8">
+      <h2 id="topbar-title" class="font-bold text-lg">My Profile</h2>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 bg-dark-card border border-dark-border px-3 py-1.5 rounded-full text-sm">
+          <div id="dash-avatar" class="w-6 h-6 rounded-full bg-brand flex items-center justify-center text-white font-bold text-xs">?</div>
+          <span id="dash-user-name" class="font-semibold text-gray-300">Loading...</span>
+        </div>
+        <button id="dash-logout-btn" class="text-xs text-gray-500 hover:text-white font-bold border border-dark-border px-3 py-1.5 rounded-full">Logout</button>
+      </div>
+    </header>
+
+    <!-- Scrollable content area -->
+    <div class="flex-1 overflow-y-auto p-4 md:p-8 bg-dark-DEFAULT">
+      
+      <!-- ── GATE: NOT LOGGED IN ── -->
+      <div id="view-gate" class="hidden text-center py-20 max-w-sm mx-auto">
+        <div class="text-6xl mb-4">🔒</div>
+        <h2 class="text-2xl font-black mb-2">Not Logged In</h2>
+        <p class="text-gray-400 text-sm mb-6">Please log in to your account from the main website to access this portal.</p>
+        <a href="/" class="btn-brand px-6 py-3 inline-block w-full text-center">Go to EthioEats &rarr;</a>
+      </div>
+
+      <!-- ── VIEW: PROFILE ── -->
+      <div id="view-profile" class="view-panel grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Profile Info -->
+        <div class="card p-6 text-center border-brand/20">
+          <div id="profile-big-avatar" class="w-20 h-20 bg-gradient-to-tr from-brand to-brand-light rounded-full flex items-center justify-center text-3xl font-black text-white mx-auto mb-4 shadow-lg shadow-brand/20">U</div>
+          <h3 id="profile-full-name" class="text-xl font-bold mb-1">—</h3>
+          <p id="profile-phone-display" class="text-gray-400 text-sm font-mono mb-4">—</p>
+          <div id="profile-loyalty-pts" class="text-brand font-bold text-sm mb-6 bg-brand/10 inline-block px-3 py-1 rounded-full">⭐ 0 pts</div>
+          
+          <div class="space-y-3 text-sm text-left">
+            <div class="flex justify-between pb-3 border-b border-dark-border"><span class="text-gray-500">Email</span><strong id="profile-email">—</strong></div>
+            <div class="flex justify-between pb-3 border-b border-dark-border"><span class="text-gray-500">Address</span><strong id="profile-address">—</strong></div>
+            <div class="flex justify-between"><span class="text-gray-500">Member Since</span><strong id="profile-joined">—</strong></div>
+          </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="card p-6">
+          <h3 class="text-lg font-bold mb-4">Edit Profile</h3>
+          <form id="edit-profile-form" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">First Name</label><input id="edit-fname" type="text" class="input"/></div>
+              <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Last Name</label><input id="edit-lname" type="text" class="input"/></div>
+            </div>
+            <div>
+              <label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Phone Number</label>
+              <input id="edit-phone" type="tel" class="input bg-dark-DEFAULT text-gray-500 cursor-not-allowed" readonly title="Phone number cannot be changed"/>
+            </div>
+            <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Email</label><input id="edit-email" type="email" class="input"/></div>
+            <div><label class="text-xs text-gray-500 uppercase font-bold block mb-1.5">Default Delivery Address</label><input id="edit-address" type="text" class="input" placeholder="Sub-City, Woreda..."/></div>
+            <button type="submit" class="btn-brand w-full py-2.5 mt-2">Save Changes</button>
+            <div id="edit-msg" class="text-green-400 text-xs text-center hidden mt-2">✅ Profile updated successfully!</div>
+            <div id="edit-err" class="text-red-400 text-xs text-center hidden mt-2">❌ Failed to update profile.</div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── VIEW: ORDERS ── -->
+      <div id="view-orders" class="view-panel hidden space-y-4">
+        <div class="card overflow-hidden">
+          <div class="p-4 border-b border-dark-border flex gap-3 bg-dark-card2 items-center">
+            <h3 class="font-bold text-sm flex-1 hidden md:block">My Order History</h3>
+            <input id="my-orders-search" type="text" placeholder="Search by Order ID..." class="input w-full md:w-64 text-xs"/>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="text-xs text-gray-500 bg-dark-card uppercase">
+                <tr>
+                  <th class="p-3 font-semibold">Order ID</th>
+                  <th class="p-3 font-semibold">Items</th>
+                  <th class="p-3 font-semibold">Total</th>
+                  <th class="p-3 font-semibold">Payment</th>
+                  <th class="p-3 font-semibold">Type</th>
+                  <th class="p-3 font-semibold">Status</th>
+                  <th class="p-3 font-semibold">Date</th>
+                </tr>
+              </thead>
+              <tbody id="my-orders-body" class="divide-y divide-dark-border">
+                <tr><td colspan="7" class="p-6 text-center text-gray-500">Loading your orders...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VIEW: LOYALTY ── -->
+      <div id="view-loyalty" class="view-panel hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card p-6 border-brand/30 bg-brand/5 relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 text-6xl opacity-10">⭐</div>
+            <div class="text-brand text-xs font-bold uppercase mb-1">Current Points</div>
+            <div class="text-4xl font-black text-white mb-2" id="loy-points">0</div>
+            <div class="text-xs text-brand/70">Earn 1 pt per 10 ETB spent</div>
+          </div>
+          <div class="card p-6 border-green-500/30 bg-green-500/5 relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 text-6xl opacity-10">💰</div>
+            <div class="text-green-500 text-xs font-bold uppercase mb-1">Discount Value</div>
+            <div class="text-4xl font-black text-white mb-2" id="loy-value">0 ETB</div>
+            <div class="text-xs text-green-500/70">1 point = 1 ETB off your next order</div>
+          </div>
+        </div>
+        
+        <div class="card p-6">
+          <h3 class="text-lg font-bold mb-4">How Loyalty Points Work</h3>
+          <div class="space-y-4 text-sm text-gray-400">
+            <div class="flex gap-4 items-start"><span class="text-2xl">🛒</span><div><strong class="text-white block">Earn points automatically</strong> You earn 1 point for every 10 ETB you spend on any food order.</div></div>
+            <div class="flex gap-4 items-start"><span class="text-2xl">⭐</span><div><strong class="text-white block">Redeem for discounts</strong> Each point is worth 1 ETB off. You can apply them at checkout when you reach 50 points.</div></div>
+            <div class="flex gap-4 items-start"><span class="text-2xl">🏆</span><div><strong class="text-white block">Tier Benefits</strong> Reach Gold (1000 pts) or Platinum (2000 pts) for free delivery and priority queueing!</div></div>
+          </div>
+          <div id="loy-tier-info" class="mt-6 p-4 bg-dark-card2 border border-brand/20 rounded-xl text-center text-sm font-semibold text-brand">Loading tier...</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="customer.js"></script>
+</body>
+</html>

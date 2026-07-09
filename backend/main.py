@@ -57,8 +57,6 @@ app.include_router(users.router,    prefix="/api/users",    tags=["Users"])
 # ── SERVE FRONTEND ─────────────────────────────────────────
 frontend_dir = os.path.join(os.path.dirname(__file__), "..", "frontend")
 if os.path.exists(frontend_dir):
-    app.mount("/static", StaticFiles(directory=frontend_dir), name="static")
-
     @app.get("/", include_in_schema=False)
     async def serve_index():
         return FileResponse(os.path.join(frontend_dir, "index.html"))
@@ -70,6 +68,10 @@ if os.path.exists(frontend_dir):
     @app.get("/account", include_in_schema=False)
     async def serve_account():
         return FileResponse(os.path.join(frontend_dir, "customer.html"))
+    
+    # Mount the rest of the frontend directory at root to serve app.js, images, etc.
+    app.mount("/", StaticFiles(directory=frontend_dir), name="static")
+
 
 # ── HEALTH CHECK ───────────────────────────────────────────
 @app.get("/api/ping", tags=["Health"])

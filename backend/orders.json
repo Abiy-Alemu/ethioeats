@@ -1,0 +1,62 @@
+[
+  {
+    "orderId": "EE-793088",
+    "txRef": "EE-793088",
+    "custName": "kalikidan",
+    "phone": "09347748976",
+    "provider": "Telebirr",
+    "senderAcc": "09347748976",
+    "merchantAcc": "0929464830",
+    "items": [
+      "2x Strawberry Milkshake"
+    ],
+    "statuses": [
+      "2x Strawberry Milkshake (5min)"
+    ],
+    "total": 310.0,
+    "orderType": "delivery",
+    "address": "",
+    "status": "confirmed",
+    "date": "7/9/2026, 11:56:32 AM"
+  },
+  {
+    "orderId": "FT26943381",
+    "txRef": "FT26943381",
+    "custName": "Abiy Mengist",
+    "phone": "0929464830",
+    "provider": "CBE Birr",
+    "senderAcc": "1000345672890",
+    "merchantAcc": "1000270328702",
+    "items": [
+      "1x Cinnamon Donut"
+    ],
+    "statuses": [
+      "1x Cinnamon Donut (2min)"
+    ],
+    "total": 120.0,
+    "orderType": "delivery",
+    "address": "Addis Ababa, Ethiopia",
+    "status": "confirmed",
+    "date": "7/8/2026, 10:45:56 PM"
+  },
+  {
+    "orderId": "FT26846051",
+    "txRef": "FT26846051",
+    "custName": "Abiy Mengist",
+    "phone": "0929464830",
+    "provider": "CBE Birr",
+    "senderAcc": "1000345672890",
+    "merchantAcc": "1000270328702",
+    "items": [
+      "2x Ice Cream Sundae"
+    ],
+    "statuses": [
+      "2x Ice Cream Sundae (3min)"
+    ],
+    "total": 260.0,
+    "orderType": "delivery",
+    "address": "Addis Ababa, Ethiopia",
+    "status": "confirmed",
+    "date": "7/8/2026, 10:34:16 PM"
+  }
+]

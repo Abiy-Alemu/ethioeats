@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — EthioEats Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Outfit', 'sans-serif'] },
+          colors: {
+            brand:  { DEFAULT:'#ff6b2b', dark:'#e85a1a', light:'#ff8c5a' },
+            dark:   { DEFAULT:'#0d0d0d', card:'#141414', card2:'#1a1a1a', border:'#2a2a2a' },
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0d0d0d; color: #f0f0f0; font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #141414; }
+    ::-webkit-scrollbar-thumb { background: #ff6b2b; border-radius: 3px; }
+    .btn-brand { background: linear-gradient(135deg,#ff6b2b,#ff8c5a); color:#fff; font-weight:700; transition:all 0.2s; border-radius:8px; }
+    .btn-brand:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(255,107,43,0.4); }
+    .card { background:#141414; border:1px solid #2a2a2a; border-radius:12px; }
+    .input { background:#1a1a1a; border:1px solid #2a2a2a; color:#f0f0f0; border-radius:8px; padding:0.5rem 0.75rem; font-size:0.85rem; outline:none; transition:border-color 0.2s; }
+    .input:focus { border-color:#ff6b2b; }
+    
+    .status-pill { padding:0.15rem 0.6rem; border-radius:50px; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+    .s-confirmed { background:rgba(59,130,246,0.15); color:#3b82f6; }
+    .s-preparing { background:rgba(245,158,11,0.15); color:#f59e0b; }
+    .s-ready     { background:rgba(16,185,129,0.15); color:#10b981; }
+    .s-delivered { background:rgba(99,102,241,0.15); color:#6366f1; }
+    .s-cancelled { background:rgba(239,68,68,0.15);  color:#ef4444; }
+    .s-pending   { background:rgba(255,107,43,0.15); color:#ff6b2b; }
+
+    .nav-btn.active { border-left: 3px solid #ff6b2b; background: rgba(255,107,43,0.05); color: #fff; }
+    .nav-btn { border-left: 3px solid transparent; color: #a1a1aa; transition: all 0.2s; }
+    .nav-btn:hover:not(.active) { color: #fff; background: #1a1a1a; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="w-64 bg-dark-card border-r border-dark-border flex flex-col flex-shrink-0">
+    <div class="p-5 border-b border-dark-border">
+      <div class="flex items-center gap-2 text-lg font-black mb-1">
+        <span class="text-xl">🔥</span>
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand to-brand-light">EthioEats</span>
+        <span class="text-white/60 font-light text-xs">EXPRESS</span>
+      </div>
+      <div class="text-xs text-brand font-bold uppercase tracking-wider">Restaurant Admin</div>
+    </div>
+    
+    <nav class="flex-1 overflow-y-auto py-4 flex flex-col gap-1">
+      <button class="nav-btn active flex items-center gap-3 px-5 py-3 text-sm font-semibold w-full text-left" data-view="overview">
+        <span class="text-lg">📊</span> Overview
+      </button>
+      <button class="nav-btn flex items-center justify-between px-5 py-3 text-sm font-semibold w-full text-left" data-view="new-orders">
+        <div class="flex items-center gap-3"><span class="text-lg">🔔</span> New Orders</div>
+        <span id="new-orders-badge" class="hidden bg-brand text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-5 py-3 text-sm font-semibold w-full text-left" data-view="orders">
+        <span class="text-lg">📋</span> All Orders
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-5 py-3 text-sm font-semibold w-full text-left" data-view="customers">
+        <span class="text-lg">👥</span> Customers
+      </button>
+      <button class="nav-btn flex items-center gap-3 px-5 py-3 text-sm font-semibold w-full text-left" data-view="revenue">
+        <span class="text-lg">💰</span> Revenue
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-dark-border">
+      <a href="/" class="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors">
+        <span class="text-lg">🌐</span> Back to Website
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+    
+    <!-- Topbar -->
+    <header class="h-16 flex-shrink-0 bg-dark-DEFAULT border-b border-dark-border flex items-center justify-between px-8">
+      <h2 id="topbar-title" class="font-bold text-lg">Dashboard Overview</h2>
+      <div class="flex items-center gap-4">
+        <span id="current-time" class="text-xs text-gray-500 font-mono"></span>
+        <div class="flex items-center gap-2 bg-dark-card border border-dark-border px-3 py-1.5 rounded-full text-sm">
+          <div class="w-6 h-6 rounded-full bg-brand flex items-center justify-center text-white font-bold text-xs">A</div>
+          <span class="font-semibold text-gray-300">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable content area -->
+    <div class="flex-1 overflow-y-auto p-8 bg-dark-DEFAULT">
+      
+      <!-- ── VIEW: OVERVIEW ── -->
+      <div id="view-overview" class="view-panel space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card p-5 relative overflow-hidden group">
+            <div class="absolute -right-4 -top-4 text-6xl opacity-5 group-hover:opacity-10 transition-opacity">📋</div>
+            <div class="text-gray-400 text-xs font-bold uppercase mb-1">Total Orders</div>
+            <div class="text-3xl font-black text-brand mb-1" id="s-orders">0</div>
+            <div class="text-xs text-gray-600">All time</div>
+          </div>
+          <div class="card p-5 relative overflow-hidden group">
+            <div class="absolute -right-4 -top-4 text-6xl opacity-5 group-hover:opacity-10 transition-opacity">💰</div>
+            <div class="text-gray-400 text-xs font-bold uppercase mb-1">Total Revenue</div>
+            <div class="text-3xl font-black text-green-500 mb-1" id="s-revenue">0</div>
+            <div class="text-xs text-gray-600">ETB earned</div>
+          </div>
+          <div class="card p-5 relative overflow-hidden group">
+            <div class="absolute -right-4 -top-4 text-6xl opacity-5 group-hover:opacity-10 transition-opacity">👥</div>
+            <div class="text-gray-400 text-xs font-bold uppercase mb-1">Customers</div>
+            <div class="text-3xl font-black text-blue-500 mb-1" id="s-customers">0</div>
+            <div class="text-xs text-gray-600">Registered users</div>
+          </div>
+          <div class="card p-5 relative overflow-hidden group border-brand/30 bg-brand/5">
+            <div class="absolute -right-4 -top-4 text-6xl opacity-5 group-hover:opacity-10 transition-opacity">⏳</div>
+            <div class="text-brand text-xs font-bold uppercase mb-1">Pending Orders</div>
+            <div class="text-3xl font-black text-white mb-1" id="s-pending">0</div>
+            <div class="text-xs text-brand/70">Require action</div>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="p-4 border-b border-dark-border flex justify-between items-center bg-dark-card2">
+            <h3 class="font-bold text-sm">Recent Orders</h3>
+            <button onclick="switchView('orders')" class="text-xs text-brand hover:text-white transition-colors">View All &rarr;</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="text-xs text-gray-500 bg-dark-card uppercase">
+                <tr><th class="p-3 font-semibold">Order ID</th><th class="p-3 font-semibold">Customer</th><th class="p-3 font-semibold">Total</th><th class="p-3 font-semibold">Type</th><th class="p-3 font-semibold">Status</th></tr>
+              </thead>
+              <tbody id="recent-orders-body" class="divide-y divide-dark-border">
+                <tr><td colspan="5" class="p-6 text-center text-gray-500">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VIEW: NEW ORDERS (Action Queue) ── -->
+      <div id="view-new-orders" class="view-panel hidden space-y-4">
+        <div class="flex justify-between items-center bg-dark-card2 p-4 rounded-xl border border-brand/20">
+          <p class="text-sm text-gray-400">New orders appear here automatically. Accept to start preparing, or reject if you cannot fulfil.</p>
+          <button onclick="loadData()" class="btn-brand px-4 py-2 text-xs">↻ Refresh</button>
+        </div>
+        <div id="new-orders-list" class="space-y-4">
+          <div class="text-center py-12 text-gray-500">Loading...</div>
+        </div>
+      </div>
+
+      <!-- ── VIEW: ALL ORDERS ── -->
+      <div id="view-orders" class="view-panel hidden space-y-4">
+        <div class="card overflow-hidden">
+          <div class="p-4 border-b border-dark-border flex gap-3 bg-dark-card2 items-center">
+            <select id="status-filter" class="input w-40 text-xs">
+              <option value="all">All Status</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="preparing">Preparing</option>
+              <option value="ready">Ready</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <input id="orders-search" type="text" placeholder="Search orders..." class="input flex-1 text-xs"/>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="text-xs text-gray-500 bg-dark-card uppercase">
+                <tr>
+                  <th class="p-3 font-semibold">Order ID</th>
+                  <th class="p-3 font-semibold">Customer</th>
+                  <th class="p-3 font-semibold">Items</th>
+                  <th class="p-3 font-semibold">Total</th>
+                  <th class="p-3 font-semibold">Status</th>
+                  <th class="p-3 font-semibold">Date</th>
+                  <th class="p-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="all-orders-body" class="divide-y divide-dark-border">
+                <tr><td colspan="7" class="p-6 text-center text-gray-500">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VIEW: CUSTOMERS ── -->
+      <div id="view-customers" class="view-panel hidden space-y-4">
+        <div class="card overflow-hidden">
+          <div class="p-4 border-b border-dark-border flex gap-3 bg-dark-card2">
+            <input id="customers-search" type="text" placeholder="Search customers by name or phone..." class="input flex-1 text-xs"/>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+              <thead class="text-xs text-gray-500 bg-dark-card uppercase">
+                <tr>
+                  <th class="p-3 font-semibold">Name</th>
+                  <th class="p-3 font-semibold">Phone</th>
+                  <th class="p-3 font-semibold">Loyalty Points</th>
+                  <th class="p-3 font-semibold">Joined</th>
+                </tr>
+              </thead>
+              <tbody id="customers-body" class="divide-y divide-dark-border">
+                <tr><td colspan="4" class="p-6 text-center text-gray-500">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VIEW: REVENUE ── -->
+      <div id="view-revenue" class="view-panel hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="card p-5 border-green-500/30">
+            <div class="text-gray-400 text-xs font-bold uppercase mb-1">Total Revenue</div>
+            <div class="text-3xl font-black text-green-400 mb-1" id="rev-total">0</div>
+          </div>
+          <div class="card p-5">
+            <div class="text-gray-400 text-xs font-bold uppercase mb-1">Telebirr</div>
+            <div class="text-3xl font-black text-brand mb-1" id="rev-tele">0</div>
+          </div>
+          <div class="card p-5">
+            <div class="text-gray-400 text-xs font-bold uppercase mb-1">CBE Birr</div>
+            <div class="text-3xl font-black text-blue-400 mb-1" id="rev-cbe">0</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── REJECT MODAL ── -->
+  <div id="reject-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-6 transform transition-all scale-95 opacity-0" id="reject-modal-card">
+      <h3 class="text-lg font-bold mb-2">Reject Order <span id="reject-order-id" class="text-brand"></span></h3>
+      <p class="text-gray-400 text-sm mb-4">Please select a reason to notify the customer:</p>
+      
+      <div class="space-y-2 mb-6 text-sm" id="reject-reasons">
+        <label class="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-dark-border"><input type="radio" name="reason" value="Kitchen is closed right now." checked/> Kitchen is closed right now</label>
+        <label class="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-dark-border"><input type="radio" name="reason" value="Ingredients unavailable."/> Ingredients unavailable</label>
+        <label class="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-dark-border"><input type="radio" name="reason" value="We are too busy right now."/> Too busy right now</label>
+        <label class="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-dark-border"><input type="radio" name="reason" value="custom"/> Other reason:</label>
+        <input id="custom-reason-inp" type="text" placeholder="Type reason..." class="input w-full ml-6 w-[calc(100%-1.5rem)] text-xs mt-1"/>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="confirm-reject-btn" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-lg text-sm transition-colors">Reject Order</button>
+        <button onclick="closeRejectModal()" class="flex-1 border border-dark-border hover:bg-dark-border text-gray-300 font-bold py-2 rounded-lg text-sm transition-colors">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2"></div>
+
+  <script src="client.js"></script>
+</body>
+</html>
